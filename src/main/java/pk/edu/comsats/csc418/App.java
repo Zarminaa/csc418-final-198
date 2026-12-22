@@ -23,12 +23,13 @@ public class App {
         server.createContext("/", ex -> send(ex, "/", 200,
                 "ShopCalc - RegNo: " + regNo + "\n"));
         server.createContext("/health", ex -> send(ex, "/health", 200, "OK\n"));
+        server.createContext("/score", ex -> score(ex));
         server.createContext("/add", ex -> calc(ex, "add"));
         server.createContext("/subtract", ex -> calc(ex, "subtract"));
         server.createContext("/multiply", ex -> calc(ex, "multiply"));
         server.createContext("/divide", ex -> calc(ex, "divide"));
         server.createContext("/metrics", App::metrics);
-        // TODO (R1): add the /score endpoint with your personal formula
+        
 
         server.start();
         System.out.println("ShopCalc running on port 8080");
@@ -51,6 +52,27 @@ public class App {
             send(ex, path, 400, "Error: " + e.getMessage() + "\n");
         }
     }
+
+    private static void score(HttpExchange ex) throws IOException {
+    try {
+        Map<String, String> q = query(ex.getRequestURI().getRawQuery());
+
+        String value = q.get("x");
+
+        if (value == null || value.isEmpty()) {
+            throw new IllegalArgumentException("Missing parameter: x");
+        }
+
+        int x = Integer.parseInt(value);
+
+        int result = CALC.score(x);
+
+        send(ex, "/score", 200, result + "\n");
+
+    } catch (RuntimeException e) {
+        send(ex, "/score", 400, "Error: " + e.getMessage() + "\n");
+    }
+}
 
     /** Prometheus text format: one counter per endpoint. */
     private static void metrics(HttpExchange ex) throws IOException {
