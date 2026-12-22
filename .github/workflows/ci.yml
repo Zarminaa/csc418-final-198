@@ -31,4 +31,4 @@ jobs:
       - name: Package application
         run: mvn package -DskipTests
 
-	
+
